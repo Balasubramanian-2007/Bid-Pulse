@@ -154,8 +154,8 @@ This confirms that the final highest bid maintained in Redis matched the accepte
 
 **Verification evidence:**
 
-- **PostgreSQL:** [PostgreSQL bid records screenshot](screenshots/postgres-bid-records.png)
-- **Redis:** [Redis highest bid verification screenshot](screenshots/redis-high-bid.png)
+- **PostgreSQL:** [PostgreSQL bid records screenshot](postgres-bid-records.png)
+- **Redis:** [Redis highest bid verification screenshot](redis-high-bid.png)
 
 #### Conclusion
 
