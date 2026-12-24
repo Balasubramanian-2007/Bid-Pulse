@@ -98,3 +98,69 @@ VITE_SOCKET_URL=http://localhost:3000
 ## Known limitations
 - Payments are Razorpay **test mode only** — no real transactions are possible or intended.
 - No horizontal scaling consideration yet (single instance of each service, single Redis/Postgres).
+
+
+### Concurrent Bidding Test — k6
+
+Performed a concurrent bidding test on **BidPulse** using [Grafana k6](https://k6.io/) to evaluate how the system handles multiple bidders submitting bids for the same live auction.
+
+#### Test Scenario
+
+- **Auction ID:** `65`
+- **Concurrent virtual users:** 7
+- **Test accounts:** 7 registered bidder accounts
+- **Iterations:** 1 bid request per virtual user
+- **Total bid requests:** 7
+- **Testing approach:** All bidders were authenticated before the bidding test. Each bidder submitted a different bid amount in a near-simultaneous burst.
+- **Participation:** Joining requests were automated using k6, and the auction creator manually approved all seven bidders before the test.
+
+#### Bidding Architecture Under Test
+
+BidPulse uses Redis and a Lua script to handle concurrent bid comparisons.
+
+1. Each incoming bid is checked against the current highest bid using a Redis Lua script.
+2. The Lua script performs the comparison and highest-bid update atomically.
+3. Accepted and rejected bid attempts are recorded in PostgreSQL.
+4. When a new highest bid is accepted, the server broadcasts the update through Socket.IO.
+
+This allows the application to check the current highest bid in Redis without querying PostgreSQL for every bid comparison.
+
+#### Test Results
+
+| Metric | Result |
+| Concurrent virtual users | 7 |
+| Total bid requests | 7 |
+| Accepted bids | 2 |
+| Rejected bids | 5 |
+| Failed HTTP requests | 0 |
+| HTTP failure rate | 0% |
+| Average bid latency | 198.29 ms |
+| Bid latency (p95) | 206 ms |
+| HTTP request duration (p95) | 263.93 ms |
+
+All seven bid requests were processed successfully. Two bids became the new highest bid at the time of execution, while the remaining five were rejected because their amounts did not exceed the current highest bid.
+
+#### Redis and PostgreSQL Verification
+
+After the test, the final highest bid was independently verified in Redis using:
+
+`redis-cli GET auction:65:high_bid`
+
+**Redis result:** `1800`
+
+The PostgreSQL bid records also showed that the ₹1,800 bid was accepted (`ACC`), while the ₹1,700 bid was rejected (`REJ`).
+
+This confirms that the final highest bid maintained in Redis matched the accepted bid records in PostgreSQL.
+
+**Verification evidence:**
+
+- **PostgreSQL:** [PostgreSQL bid records screenshot](screenshots/postgres-bid-records.png)
+- **Redis:** [Redis highest bid verification screenshot](screenshots/redis-high-bid.png)
+
+#### Conclusion
+
+The test successfully demonstrated concurrent bid processing with seven authenticated bidders submitting bids against the same auction.
+
+Redis Lua scripting ensured atomic comparison and updating of the highest bid within Redis. The test recorded zero HTTP failures and a 206 ms p95 bid latency.
+
+**Scope:** This was an initial seven-user concurrency test on a single application instance. It demonstrates the concurrent bidding workflow under the tested conditions; it does not establish the maximum capacity or horizontal scalability of the system.
