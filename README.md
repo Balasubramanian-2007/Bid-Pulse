@@ -164,3 +164,127 @@ The test successfully demonstrated concurrent bid processing with seven authenti
 Redis Lua scripting ensured atomic comparison and updating of the highest bid within Redis. The test recorded zero HTTP failures and a 206 ms p95 bid latency.
 
 **Scope:** This was an initial seven-user concurrency test on a single application instance. It demonstrates the concurrent bidding workflow under the tested conditions; it does not establish the maximum capacity or horizontal scalability of the system.
+
+CONSOLE PROOF :
+PS D:\mservices> cd k6
+PS D:\mservices\k6> $env:AUCTION_ID="65"             
+>> k6 run send-join-requests.js
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: send-join-requests.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 1 max VUs, 10m30s max duration (incl. graceful stop):
+              * default: 1 iterations shared among 1 VUs (maxDuration: 10m0s, gracefulStop: 30s)
+
+INFO[0000] Join request sent: linga7                     source=console
+INFO[0000] Join request sent: nafees6                    source=console
+INFO[0001] Join request sent: nova3                      source=console
+INFO[0001] Join request sent: sankar7                    source=console
+INFO[0001] Join request sent: sabari1                    source=console
+INFO[0001] Join request sent: testk6                     source=console
+INFO[0001] Join request sent: sudalai_7                  source=console
+INFO[0001] Join requests successfully created: 7/7       source=console
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 14      7.584552/s
+    checks_succeeded...: 100.00% 14 out of 14
+    checks_failed......: 0.00%   0 out of 14
+
+    ✓ login successful
+    ✓ join request accepted
+
+    HTTP
+    http_req_duration..............: avg=129.64ms min=506.6µs med=165.95ms max=356.14ms p(90)=239.09ms p(95)=283.85ms
+      { expected_response:true }...: avg=129.64ms min=506.6µs med=165.95ms max=356.14ms p(90)=239.09ms p(95)=283.85ms
+    http_req_failed................: 0.00%  0 out of 14
+    http_reqs......................: 14     7.584552/s
+
+    EXECUTION
+    iteration_duration.............: avg=1.84s    min=1.84s   med=1.84s    max=1.84s    p(90)=1.84s    p(95)=1.84s   
+    iterations.....................: 1      0.541754/s
+    vus............................: 1      min=1       max=1
+    vus_max........................: 1      min=1       max=1
+
+    NETWORK
+    data_received..................: 6.4 kB 3.5 kB/s
+    data_sent......................: 3.7 kB 2.0 kB/s
+
+
+
+
+running (00m01.8s), 0/1 VUs, 1 complete and 0 interrupted iterations
+default ✓ [======================================] 1 VUs  00m01.8s/10m0s  1/1 shared iters
+
+PS D:\mservices\k6> $env:AUCTION_ID="65"             
+>> $env:BASE_BID="1100"        
+>> $env:BID_INCREMENT="100"
+>> 
+>> k6 run concurrent-bidding.js
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: concurrent-bidding.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 7 max VUs, 1m0s max duration (incl. graceful stop):
+              * concurrent_bidding: 1 iterations for each of 7 VUs (maxDuration: 30s, gracefulStop: 30s)
+
+
+
+  █ THRESHOLDS 
+
+    bid_latency
+    ✓ 'p(95)<3000' p(95)=206
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 7       3.761182/s
+    checks_succeeded...: 100.00% 7 out of 7
+    checks_failed......: 0.00%   0 out of 7
+
+    ✓ bid accepted
+    ✓ bid processed but rejected
+
+    CUSTOM
+    accepted_bids..................: 2      1.074623/s
+    bid_latency....................: avg=198.285714 min=182      med=204      max=206      p(90)=206      p(95)=206     
+    rejected_bids..................: 5      2.686559/s
+
+    HTTP
+    http_req_duration..............: avg=215.07ms   min=181ms    med=206.91ms max=315.74ms p(90)=232.87ms p(95)=263.93ms
+      { expected_response:true }...: avg=215.07ms   min=181ms    med=206.91ms max=315.74ms p(90)=232.87ms p(95)=263.93ms
+    http_req_failed................: 0.00%  0 out of 14
+    http_reqs......................: 14     7.522364/s
+
+    EXECUTION
+    iteration_duration.............: avg=198.94ms   min=182.82ms med=205.47ms max=206.65ms p(90)=206.33ms p(95)=206.49ms
+    iterations.....................: 7      3.761182/s
+    vus............................: 0      min=0       max=0
+    vus_max........................: 7      min=7       max=7
+
+    NETWORK
+    data_received..................: 6.6 kB 3.5 kB/s
+    data_sent......................: 4.0 kB 2.1 kB/s
+
+
+
+
+running (0m01.9s), 0/7 VUs, 7 complete and 0 interrupted iterations
+concurrent_bidding ✓ [======================================] 7 VUs  00.2s/30s  7/7 iters, 1 per VU
