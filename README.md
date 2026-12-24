@@ -127,16 +127,16 @@ This allows the application to check the current highest bid in Redis without qu
 
 #### Test Results
 
-| Metric | Result |
-| Concurrent virtual users | 7 |
-| Total bid requests | 7 |
-| Accepted bids | 2 |
-| Rejected bids | 5 |
-| Failed HTTP requests | 0 |
-| HTTP failure rate | 0% |
-| Average bid latency | 198.29 ms |
-| Bid latency (p95) | 206 ms |
-| HTTP request duration (p95) | 263.93 ms |
+| Metric : Result |
+Concurrent virtual users : 7 
+Total bid requests : 7 
+Accepted bids : 2 
+Rejected bids : 5 
+Failed HTTP requests : 0 
+HTTP failure rate : 0% 
+Average bid latency : 198.29 ms 
+Bid latency (p95) : 206 ms 
+HTTP request duration (p95) : 263.93 ms 
 
 All seven bid requests were processed successfully. Two bids became the new highest bid at the time of execution, while the remaining five were rejected because their amounts did not exceed the current highest bid.
 
